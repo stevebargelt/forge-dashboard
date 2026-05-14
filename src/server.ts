@@ -9,11 +9,17 @@
 // `forge` CLI binary — wired in a later iteration; the MVP is read-only.
 
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { readFileSync, existsSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { recentActivity, inFlight, taskDetail } from "./queries.js";
 import { renderShell } from "./shell.js";
 
 const PORT = Number(process.env.PORT ?? 8024);
 const HOST = process.env.HOST ?? "127.0.0.1";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const CLIENT_DIR = resolve(HERE, "..", "client");
 
 const server = createServer((req: IncomingMessage, res: ServerResponse) => {
   try {
@@ -35,6 +41,25 @@ function handle(req: IncomingMessage, res: ServerResponse): void {
 
   if (path === "/") {
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }).end(renderShell());
+    return;
+  }
+
+  // Static client JS. Whitelisted paths only — no path-traversal risk because
+  // we re-resolve and verify containment under CLIENT_DIR.
+  if (path.startsWith("/client/")) {
+    const rel = path.slice("/client/".length);
+    const filePath = resolve(CLIENT_DIR, rel);
+    if (!filePath.startsWith(CLIENT_DIR + "/")) {
+      res.writeHead(403, { "Content-Type": "application/json" }).end(JSON.stringify({ error: "forbidden" }));
+      return;
+    }
+    if (!existsSync(filePath)) {
+      res.writeHead(404, { "Content-Type": "application/json" }).end(JSON.stringify({ error: "not found" }));
+      return;
+    }
+    const body = readFileSync(filePath);
+    const ct = filePath.endsWith(".js") ? "application/javascript; charset=utf-8" : "application/octet-stream";
+    res.writeHead(200, { "Content-Type": ct, "Cache-Control": "no-cache" }).end(body);
     return;
   }
 
