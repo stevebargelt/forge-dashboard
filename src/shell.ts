@@ -125,6 +125,17 @@ section.feed { margin-top: 24px; }
   font-weight: 500;
   letter-spacing: 0.02em;
 }
+.model-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  background: rgba(122, 159, 255, 0.12);
+  color: var(--accent);
+  margin-left: 6px;
+  vertical-align: middle;
+}
 .badge.status-complete, .badge.status-pass { background: rgba(74, 222, 128, 0.15); color: var(--ok); }
 .badge.status-failed, .badge.status-fail { background: rgba(248, 113, 113, 0.15); color: var(--err); }
 .badge.status-awaiting_gate { background: rgba(250, 204, 21, 0.15); color: var(--warn); }

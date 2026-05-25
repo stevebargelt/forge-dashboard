@@ -72,7 +72,11 @@ function InFlightItem({ task, onClick }) {
     <div class="item" onClick=${onClick}>
       <span class="badge status-${task.status}">${task.status.replace(/_/g, " ")}</span>
       <div>
-        <div><strong>${task.agentRole}</strong> <span class="faint">·</span> <span class="muted">${task.runTitle}</span></div>
+        <div>
+          <strong>${task.agentRole}</strong>
+          ${task.agentModel ? html`<span class="model-badge">${task.agentModel}</span>` : null}
+          <span class="faint"> ·</span> <span class="muted">${task.runTitle}</span>
+        </div>
         <div class="faint mono" style="font-size: 11px;">${projectLabel} · ${task.phase} · ${task.taskId}</div>
       </div>
       <div class="muted mono" style="font-size: 11px;">${formatRelativeTime(task.startedAt)}</div>
@@ -87,6 +91,7 @@ function FeedCard({ entry, onClick }) {
       <div class="head">
         <div>
           <span class="agent">${entry.agentRole}</span>
+          ${entry.agentModel ? html`<span class="model-badge">${entry.agentModel}</span>` : null}
           <span class="faint"> · </span>
           <span class="context">${entry.runTitle}</span>
         </div>
@@ -165,7 +170,11 @@ function TaskDetail({ taskId, onClose }) {
     <div class="detail-overlay" onClick=${onClose}>
       <div class="detail" onClick=${(e) => e.stopPropagation()}>
         <span class="close" onClick=${onClose}>×</span>
-        <h1>${detail.task.agentRole} <span class="muted">·</span> <span class="muted">${detail.task.runTitle}</span></h1>
+        <h1>
+          ${detail.task.agentRole}
+          ${detail.task.agentModel ? html`<span class="model-badge">${detail.task.agentModel}</span>` : null}
+          <span class="muted"> ·</span> <span class="muted">${detail.task.runTitle}</span>
+        </h1>
         <div class="faint mono" style="font-size: 11px; margin: 8px 0 16px;">
           ${detail.task.taskId} · ${detail.task.phase} · ${detail.task.status}
         </div>

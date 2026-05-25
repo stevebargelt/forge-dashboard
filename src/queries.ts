@@ -56,6 +56,7 @@ export type ActivityEntry = {
   workflow: string;
   projectDir: string | null;
   agentRole: string;
+  agentModel: string | null;
   phase: string;
   status: string;
   completedAt: string;
@@ -67,7 +68,7 @@ export type ActivityEntry = {
  *  Used for the activity feed. */
 export function recentActivity(limit = 100, sinceIso?: string): ActivityEntry[] {
   let sql = `
-    SELECT t.id, t.run_id, t.parent_id, t.phase, t.agent_role, t.status, t.result, t.completed_at,
+    SELECT t.id, t.run_id, t.parent_id, t.phase, t.agent_role, t.agent_model, t.status, t.result, t.completed_at,
            r.title, r.workflow, r.project_dir
     FROM tasks t
     JOIN runs r ON r.id = t.run_id
@@ -88,6 +89,7 @@ export function recentActivity(limit = 100, sinceIso?: string): ActivityEntry[] 
     parent_id: string | null;
     phase: string;
     agent_role: string;
+    agent_model: string | null;
     status: string;
     result: string | null;
     completed_at: string;
@@ -103,6 +105,7 @@ export function recentActivity(limit = 100, sinceIso?: string): ActivityEntry[] 
     workflow: r.workflow,
     projectDir: r.project_dir,
     agentRole: r.agent_role,
+    agentModel: r.agent_model,
     phase: r.phase,
     status: r.status,
     completedAt: r.completed_at,
@@ -118,6 +121,7 @@ export type InFlightEntry = {
   projectDir: string | null;
   taskId: string;
   agentRole: string;
+  agentModel: string | null;
   phase: string;
   status: string;
   startedAt: string | null;
@@ -127,7 +131,7 @@ export type InFlightEntry = {
  *  Includes both primary tasks and red children. */
 export function inFlight(): InFlightEntry[] {
   const rows = db().prepare(`
-    SELECT t.id, t.run_id, t.phase, t.agent_role, t.status, t.started_at,
+    SELECT t.id, t.run_id, t.phase, t.agent_role, t.agent_model, t.status, t.started_at,
            r.title, r.workflow, r.project_dir
     FROM tasks t
     JOIN runs r ON r.id = t.run_id
@@ -139,6 +143,7 @@ export function inFlight(): InFlightEntry[] {
     run_id: string;
     phase: string;
     agent_role: string;
+    agent_model: string | null;
     status: string;
     started_at: string | null;
     title: string;
@@ -153,6 +158,7 @@ export function inFlight(): InFlightEntry[] {
     projectDir: r.project_dir,
     taskId: r.id,
     agentRole: r.agent_role,
+    agentModel: r.agent_model,
     phase: r.phase,
     status: r.status,
     startedAt: r.started_at,
@@ -190,7 +196,7 @@ export type GateRow = {
 
 export function taskDetail(taskId: string): TaskDetail | null {
   const taskRow = db().prepare(`
-    SELECT t.id, t.run_id, t.parent_id, t.phase, t.agent_role, t.status, t.result, t.completed_at,
+    SELECT t.id, t.run_id, t.parent_id, t.phase, t.agent_role, t.agent_model, t.status, t.result, t.completed_at,
            t.error,
            r.title, r.workflow, r.project_dir
     FROM tasks t
@@ -203,6 +209,7 @@ export function taskDetail(taskId: string): TaskDetail | null {
         parent_id: string | null;
         phase: string;
         agent_role: string;
+        agent_model: string | null;
         status: string;
         result: string | null;
         completed_at: string | null;
@@ -221,6 +228,7 @@ export function taskDetail(taskId: string): TaskDetail | null {
     workflow: taskRow.workflow,
     projectDir: taskRow.project_dir,
     agentRole: taskRow.agent_role,
+    agentModel: taskRow.agent_model,
     phase: taskRow.phase,
     status: taskRow.status,
     completedAt: taskRow.completed_at ?? "",
